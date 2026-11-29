@@ -34,3 +34,5 @@ dialog p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:9px 
 button.launch:focus-visible,.settings-actions button:focus-visible,.menu-item:focus-visible{outline-offset:-1px}
 
 .about-panel{border-top:1px solid var(--ui-line);padding-top:10px}.about-brand{display:flex;align-items:center;gap:12px;margin:10px 0}.about-brand h3,.about-brand p{margin:0}.about-panel dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px}.about-panel dt{color:var(--ui-muted)}.about-panel dd{margin:0}.about-actions{display:flex;gap:8px;flex-wrap:wrap}.about-panel p[role=alert]{color:var(--ui-danger)}
+
+.tool-temp{border-top:1px solid var(--ui-line);padding-top:10px;margin:10px 0}.tool-temp[hidden]{display:none}.tool-temp p{overflow-wrap:anywhere}.tool-temp h3{margin:0}.tool-temp #tool-temp-directory{font-family:var(--ui-mono)}
