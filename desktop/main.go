@@ -9,6 +9,7 @@ import (
  "path/filepath"
  "runtime"
  "time"
+ "github.com/Routilet/routilet/desktop/internal/tooltemp"
  "github.com/wailsapp/wails/v3/pkg/events"
  "github.com/wailsapp/wails/v3/pkg/application"
 )
@@ -102,4 +103,8 @@ func(d *Desktop) OpenProjectLink(project string,issues bool)error{
  var cmd *exec.Cmd
  switch runtime.GOOS{case "windows":cmd=exec.Command("rundll32.exe","url.dll,FileProtocolHandler",link);case "darwin":cmd=exec.Command("/usr/bin/open",link);default:cmd=exec.Command("xdg-open",link)}
  if err:=cmd.Start();err!=nil{return err};go func(){_ = cmd.Wait()}();return nil
+}
+
+func(d *Desktop) CopyAboutDiagnostics()error{
+ if !d.native.Clipboard.SetText(tooltemp.AboutSummary("Routilet",buildVersion)){return fmt.Errorf("无法写入系统剪贴板")};return nil
 }

@@ -1,3 +1,9 @@
+## Routilet 0.2.1-beta.2（测试版）
+
+- 采用 Routilet UI 0.4.0，独立关于 Routilet 面板及 Adapter 组件详情；提供版本、离线许可、反馈与诊断复制。
+- 保留 beta.1 的 Windows 工具链临时目录设置与既有更新、回退机制。
+- 仅更新 next，稳定版 latest 不变。
+
 ## Routilet 0.2.1-beta.1（测试版）
 
 - Windows 工具链临时目录共享设置：自动选择、手动选择和目录检查。

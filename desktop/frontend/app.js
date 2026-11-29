@@ -85,10 +85,13 @@ async function check(){
  await Promise.all([updateApps(),updateSelf()]);
  if(s.finishCheck(stamp))render();
 }
-function showAdapterAbout(a){closeMenu();$('#adapter-version').textContent=a.installed?'已安装版本 '+a.installed:'尚未安装';$('#adapter-error').hidden=true;$('#adapter-about').showModal()}
+function showAdapterAbout(a){closeMenu();$('#adapter-version').textContent=a.installed||'尚未安装';$('#adapter-version-channel').hidden=!a.installed?.includes('-');$('#adapter-error').hidden=true;$('#adapter-about').showModal()}
 $('#adapter-close').onclick=()=>$('#adapter-about').close();
+$('#routilet-about-open').onclick=()=>{if(s.setting||settingsOpening)return;$('#routilet-error').hidden=true;$('#routilet-about').showModal()};
+$('#routilet-about-close').onclick=()=>$('#routilet-about').close();
+for(const id of ['routilet','adapter'])$('#'+id+'-copy').onclick=async()=>{const b=$('#'+id+'-copy'),n=$('#'+id+'-error');b.disabled=true;n.hidden=false;n.dataset.error='false';n.textContent='正在读取诊断信息…';try{await call('CopyAboutDiagnostics');n.textContent='已复制诊断信息（不含个人路径和账号）'}catch{n.dataset.error='true';n.textContent='复制诊断信息失败，请重试。'}finally{b.disabled=false}};
 for(const [id,project] of [['routilet','routilet'],['adapter','accoding-adapter']]){
- for(const issues of [false,true])$('#'+id+(issues?'-issues':'-repo')).onclick=async()=>{const el=$('#'+id+'-error');el.hidden=true;try{await call('OpenProjectLink',project,issues)}catch(e){el.textContent=errorText(e).summary;el.hidden=false}};
+ for(const issues of [false,true])$('#'+id+(issues?'-issues':'-repo')).onclick=async()=>{const el=$('#'+id+'-error');el.hidden=true;try{await call('OpenProjectLink',project,issues)}catch(e){el.dataset.error='true';el.textContent=errorText(e).summary;el.hidden=false}};
 }
 function manage(a,button){
  const actions=[];
@@ -182,7 +185,7 @@ function renderSettings(){
  channelSelect.value=channelLoaded?channel:'';channelSelect.disabled=s.setting||!channelLoaded;
  downloadSelect.value=downloadLoaded?downloadSource:'';downloadSelect.disabled=s.setting||!downloadLoaded;
  settingsClose.disabled=s.setting;clean.disabled=s.setting||settingsOpening;$('#settings-data').disabled=s.setting||settingsOpening;
- $('#settings-version').textContent=s.self?.version?'版本 '+s.self.version:'版本尚未读取';
+ $('#settings-version').textContent=s.self?.version||'版本尚未读取';$('#settings-version-channel').hidden=!s.self?.version?.includes('-');$('#routilet-about-open').disabled=s.setting||settingsOpening;
 }
 let toolTempBusy=false;
 function showToolTemp(v){
