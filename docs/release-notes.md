@@ -1,3 +1,10 @@
+## Routilet 0.2.1
+
+- 正式版：继承 beta.1 和 beta.2 的 Windows 工具链共享临时目录设置、安全检查及手动选择。
+- 采用 Routilet UI 0.4.0，独立关于面板和 Adapter 组件详情，提供离线许可、版本和诊断复制。
+- 保留安装、更新、回退、下载源和离线使用机制。
+- 与 Companion 0.2.1、Observer 0.3.1 配套；用户已完成 Windows 实机验收。
+
 ## Routilet 0.2.1-beta.2（测试版）
 
 - 采用 Routilet UI 0.4.0，独立关于 Routilet 面板及 Adapter 组件详情；提供版本、离线许可、反馈与诊断复制。
