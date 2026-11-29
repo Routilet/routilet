@@ -38,7 +38,7 @@ function render(){
   r.launch.disabled=s.busy||!v.enabled;r.launch.title=app.preferenceError||app.localError||app.note||v.action+' '+app.name;
   r.launch.setAttribute('aria-label',app.name+' '+v.action);
   r.update.hidden=!v.update;r.update.disabled=s.busy;r.update.title='更新至 v'+app.available;
-  r.more.hidden=!v.manage;r.more.disabled=s.busy;r.more.title='管理 '+app.name;r.more.setAttribute('aria-label','管理 '+app.name);
+  r.more.hidden=false;r.more.disabled=s.busy;r.more.title='管理 '+app.name;r.more.setAttribute('aria-label','管理 '+app.name);
   r.row.classList.toggle('unavailable',!v.enabled&&!(app.component&&app.installed&&!app.disabled&&!app.preferenceError));
   if(!v.manage&&r.more.getAttribute('aria-expanded')==='true')closeMenu();
  }
@@ -85,8 +85,32 @@ async function check(){
  await Promise.all([updateApps(),updateSelf()]);
  if(s.finishCheck(stamp))render();
 }
+const projectInfo={
+ 'routilet':{repo:'routilet',license:'MIT'},
+ 'companion':{repo:'companion',license:'MIT'},
+ 'observer':{repo:'c-observer',license:'MIT'},
+ 'c-exam-kit':{repo:'c-exam-kit',license:'板子与示例 MIT-0；手册 CC BY 4.0；工程 MIT'},
+ 'accoding-adapter':{repo:'accoding-adapter',license:'MIT'}
+};
+const aboutDialog=$('#about-dialog');
+let aboutProject='routilet';
+function showAbout(a){
+ const info=projectInfo[a.id];if(!info)return;aboutProject=info.repo;
+ $('#about-icon').src='/icons/'+a.id+'.svg';
+ $('#about-name').textContent=a.name;
+ $('#about-version').textContent=a.installed?'版本 '+a.installed:'未安装';
+ $('#about-license').textContent=info.license;
+ $('#about-url').textContent='github.com/Routilet/'+info.repo;
+ $('#about-error').textContent='';
+ aboutDialog.showModal();
+}
+$('#about-close').onclick=()=>aboutDialog.close();
+$('#about-project').onclick=()=>void openAbout(false);
+$('#about-issues').onclick=()=>void openAbout(true);
+async function openAbout(issues){try{await call('OpenProject',aboutProject,issues)}catch(e){$('#about-error').textContent=errorText(e).raw}}
+$('#settings-about').onclick=()=>showAbout({id:'routilet',name:'Routilet',installed:s.self?.version});
 function manage(a,button){
- const actions=[];
+ const actions=[{label:'关于 '+a.name,run:()=>showAbout(a)},{separator:true}];
  if(a.installed&&!a.disabled&&!a.preferenceError){
   if(!a.component)actions.push({label:'创建桌面快捷方式',run:()=>perform(a,'shortcut')},{separator:true});
   actions.push({label:'重新安装',run:()=>confirmOperation(a,'repair')});

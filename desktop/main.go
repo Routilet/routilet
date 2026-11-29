@@ -45,6 +45,13 @@ func (d *Desktop) Launch(id string) error { return d.manager.launch(id) }
 func (d *Desktop) Close() { if !d.manager.progress().Active{d.native.Quit()} }
 func (d *Desktop) Progress() Progress {return d.manager.progress()}
 func (d *Desktop) Cancel() bool {return d.manager.cancelJob()}
+func (d *Desktop) OpenProject(project string,issues bool)error{
+ switch project{case "routilet","companion","c-observer","c-exam-kit","accoding-adapter":default:return fmt.Errorf("无效项目地址")}
+ url:="https://github.com/Routilet/"+project;if issues{url+="/issues"}
+ var cmd *exec.Cmd
+ if runtime.GOOS=="darwin"{cmd=exec.Command("/usr/bin/open",url)}else{cmd=exec.Command("rundll32.exe","url.dll,FileProtocolHandler",url)}
+ if e:=cmd.Start();e!=nil{return e};return cmd.Process.Release()
+}
 func (d *Desktop) OpenData() error {
  if err:=os.MkdirAll(d.manager.root,0700);err!=nil{return err}
  if runtime.GOOS=="darwin"{return exec.Command("/usr/bin/open",d.manager.root).Run()}
