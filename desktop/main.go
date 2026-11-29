@@ -94,3 +94,12 @@ func run() error {
  return app.Run()
 }
 func main(){if err:=run();err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(appExitCode(err))}}
+
+func(d *Desktop) OpenProjectLink(project string,issues bool)error{
+ switch project {case "routilet","accoding-adapter":default:return fmt.Errorf("未知项目")}
+ link:="https://github.com/Routilet/"+project
+ if issues{link+="/issues"}
+ var cmd *exec.Cmd
+ switch runtime.GOOS{case "windows":cmd=exec.Command("rundll32.exe","url.dll,FileProtocolHandler",link);case "darwin":cmd=exec.Command("/usr/bin/open",link);default:cmd=exec.Command("xdg-open",link)}
+ if err:=cmd.Start();err!=nil{return err};go func(){_ = cmd.Wait()}();return nil
+}

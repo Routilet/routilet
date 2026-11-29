@@ -85,8 +85,14 @@ async function check(){
  await Promise.all([updateApps(),updateSelf()]);
  if(s.finishCheck(stamp))render();
 }
+function showAdapterAbout(a){closeMenu();$('#adapter-version').textContent=a.installed?'已安装版本 '+a.installed:'尚未安装';$('#adapter-error').hidden=true;$('#adapter-about').showModal()}
+$('#adapter-close').onclick=()=>$('#adapter-about').close();
+for(const [id,project] of [['routilet','routilet'],['adapter','accoding-adapter']]){
+ for(const issues of [false,true])$('#'+id+(issues?'-issues':'-repo')).onclick=async()=>{const el=$('#'+id+'-error');el.hidden=true;try{await call('OpenProjectLink',project,issues)}catch(e){el.textContent=errorText(e).summary;el.hidden=false}};
+}
 function manage(a,button){
  const actions=[];
+ if(a.id==="accoding-adapter")actions.push({label:"关于 Accoding Adapter",run:()=>showAdapterAbout(a)},{separator:true});
  if(a.installed&&!a.disabled&&!a.preferenceError){
   if(!a.component)actions.push({label:'创建桌面快捷方式',run:()=>perform(a,'shortcut')},{separator:true});
   actions.push({label:'重新安装',run:()=>confirmOperation(a,'repair')});
@@ -176,13 +182,41 @@ function renderSettings(){
  channelSelect.value=channelLoaded?channel:'';channelSelect.disabled=s.setting||!channelLoaded;
  downloadSelect.value=downloadLoaded?downloadSource:'';downloadSelect.disabled=s.setting||!downloadLoaded;
  settingsClose.disabled=s.setting;clean.disabled=s.setting||settingsOpening;$('#settings-data').disabled=s.setting||settingsOpening;
- $('#settings-version').textContent=s.self?.version?'Routilet v'+s.self.version:'Routilet';
+ $('#settings-version').textContent=s.self?.version?'版本 '+s.self.version:'版本尚未读取';
 }
+let toolTempBusy=false;
+function showToolTemp(v){
+ $('#tool-temp').hidden=!v?.available;
+ if(!v?.available)return;
+ $('#tool-temp-directory').textContent=v.override?'环境变量覆盖：'+v.override:v.directory?'已指定：'+v.directory:'自动选择（推荐）';
+ $('#tool-temp-status').textContent=v.error|| (v.override?'ROUTILET_TEMP 优先于此处设置；修改环境变量后重新启动应用。':'实际编译与程序启动兼容性将在使用工具时自动检测。');
+}
+async function loadToolTemp(epoch){
+ try{const v=await settingRead('ToolTempStatus');if(epoch===settingsEpoch&&settingsDialog.open)showToolTemp(v)}
+ catch{if(epoch===settingsEpoch&&settingsDialog.open)$('#tool-temp').hidden=true}
+}
+async function changeToolTemp(method){
+ if(toolTempBusy||s.setting)return;
+ toolTempBusy=true;const epoch=settingsEpoch;
+ for(const id of ['choose','reset','check'])$('#tool-temp-'+id).disabled=true;
+ $('#tool-temp-status').textContent='正在检查或保存临时目录…';
+ try{
+  const result=await call(method);
+  if(epoch!==settingsEpoch||!settingsDialog.open)return;
+  if(method==='CheckToolTemp')$('#tool-temp-status').textContent='目录读写、隔离与清理检查通过：'+result+'。实际编译兼容性仍将在运行时检测。';
+  else showToolTemp(result);
+ }catch(e){if(epoch===settingsEpoch&&settingsDialog.open)$('#tool-temp-status').textContent='操作失败：'+errorText(e).summary}
+ finally{toolTempBusy=false;for(const id of ['choose','reset','check'])$('#tool-temp-'+id).disabled=false}
+}
+$('#tool-temp-choose').onclick=()=>void changeToolTemp('ChooseToolTemp');
+$('#tool-temp-reset').onclick=()=>void changeToolTemp('ResetToolTemp');
+$('#tool-temp-check').onclick=()=>void changeToolTemp('CheckToolTemp');
+
 settings.onclick=async()=>{
  if(s.busy||settingsOpening||settingsDialog.open)return;settingsOpening=true;const epoch=++settingsEpoch;settingsReturn=settings;render();closeMenu();
  channelLoaded=false;downloadLoaded=false;
  setSettingPlaceholder(channelSelect,'读取中');setSettingPlaceholder(downloadSelect,'读取中');
- downloadNote.textContent='正在读取设置…';channelNote.textContent='正在读取设置…';renderSettings();settingsDialog.showModal();settingsClose.focus();
+ downloadNote.textContent='正在读取设置…';channelNote.textContent='正在读取设置…';renderSettings();settingsDialog.showModal();settingsClose.focus();void loadToolTemp(epoch);
  const current=()=>epoch===settingsEpoch&&settingsDialog.open;
  async function read(method,select,note,allowed,apply,description){
   try{const value=await settingRead(method);if(!current())return;if(!allowed.includes(value))throw Error('设置值无效');apply(value);note.textContent=description()}
