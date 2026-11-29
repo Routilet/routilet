@@ -40,7 +40,7 @@ function render(){
   r.update.hidden=!v.update;r.update.disabled=s.busy;r.update.title='更新至 v'+app.available;
   r.more.hidden=false;r.more.disabled=s.busy;r.more.title='管理 '+app.name;r.more.setAttribute('aria-label','管理 '+app.name);
   r.row.classList.toggle('unavailable',!v.enabled&&!(app.component&&app.installed&&!app.disabled&&!app.preferenceError));
-  if(!v.manage&&r.more.getAttribute('aria-expanded')==='true')closeMenu();
+  if(s.busy&&r.more.getAttribute('aria-expanded')==='true')closeMenu();
  }
  for(const [id,r] of rows){if(!appById(id)){r.row.remove();rows.delete(id)}}
  const v=selfView(s.self);
@@ -110,7 +110,7 @@ $('#about-issues').onclick=()=>void openAbout(true);
 async function openAbout(issues){try{await call('OpenProject',aboutProject,issues)}catch(e){$('#about-error').textContent=errorText(e).raw}}
 $('#settings-about').onclick=()=>showAbout({id:'routilet',name:'Routilet',installed:s.self?.version});
 function manage(a,button){
- const actions=[{label:'关于 '+a.name,run:()=>showAbout(a)},{separator:true}];
+ const actions=[];if(!appView(a).manage){openMenu(button,[{label:'关于 '+a.name,run:()=>showAbout(a)}]);return;}
  if(a.installed&&!a.disabled&&!a.preferenceError){
   if(!a.component)actions.push({label:'创建桌面快捷方式',run:()=>perform(a,'shortcut')},{separator:true});
   actions.push({label:'重新安装',run:()=>confirmOperation(a,'repair')});
@@ -119,6 +119,7 @@ function manage(a,button){
  }
  actions.push({label:a.disabled||a.preferenceError?'启用':'停用',run:()=>perform(a,a.disabled||a.preferenceError?'enable':'disable')});
  if(a.installed)actions.push({separator:true},{label:'卸载',danger:true,run:()=>confirmOperation(a,'uninstall')});
+ actions.push({separator:true},{label:'关于 '+a.name,run:()=>showAbout(a)});
  openMenu(button,actions);
 }
 async function confirmOperation(a,mode){
