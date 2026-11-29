@@ -32,3 +32,5 @@ dialog p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:9px 
 #download-source{width:100%}#download-note{font-size:var(--ui-sm);margin:6px 0 8px;max-height:65px;overflow:auto}
 
 button.launch:focus-visible,.settings-actions button:focus-visible,.menu-item:focus-visible{outline-offset:-1px}
+
+.about-heading{text-align:center}.about-heading img{display:block;margin:0 auto 8px}.about-heading h2{margin:4px 0}#about-url,#about-error{overflow-wrap:anywhere}#about-error{color:#b4473e}
