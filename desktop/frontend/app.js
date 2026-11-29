@@ -85,8 +85,14 @@ async function check(){
  await Promise.all([updateApps(),updateSelf()]);
  if(s.finishCheck(stamp))render();
 }
+function showAdapterAbout(a){closeMenu();$('#adapter-version').textContent=a.installed?'已安装版本 '+a.installed:'尚未安装';$('#adapter-error').hidden=true;$('#adapter-about').showModal()}
+$('#adapter-close').onclick=()=>$('#adapter-about').close();
+for(const [id,project] of [['routilet','routilet'],['adapter','accoding-adapter']]){
+ for(const issues of [false,true])$('#'+id+(issues?'-issues':'-repo')).onclick=async()=>{const el=$('#'+id+'-error');el.hidden=true;try{await call('OpenProjectLink',project,issues)}catch(e){el.textContent=errorText(e).summary;el.hidden=false}};
+}
 function manage(a,button){
  const actions=[];
+ if(a.id==="accoding-adapter")actions.push({label:"关于 Accoding Adapter",run:()=>showAdapterAbout(a)},{separator:true});
  if(a.installed&&!a.disabled&&!a.preferenceError){
   if(!a.component)actions.push({label:'创建桌面快捷方式',run:()=>perform(a,'shortcut')},{separator:true});
   actions.push({label:'重新安装',run:()=>confirmOperation(a,'repair')});
@@ -176,7 +182,7 @@ function renderSettings(){
  channelSelect.value=channelLoaded?channel:'';channelSelect.disabled=s.setting||!channelLoaded;
  downloadSelect.value=downloadLoaded?downloadSource:'';downloadSelect.disabled=s.setting||!downloadLoaded;
  settingsClose.disabled=s.setting;clean.disabled=s.setting||settingsOpening;$('#settings-data').disabled=s.setting||settingsOpening;
- $('#settings-version').textContent=s.self?.version?'Routilet v'+s.self.version:'Routilet';
+ $('#settings-version').textContent=s.self?.version?'版本 '+s.self.version:'版本尚未读取';
 }
 settings.onclick=async()=>{
  if(s.busy||settingsOpening||settingsDialog.open)return;settingsOpening=true;const epoch=++settingsEpoch;settingsReturn=settings;render();closeMenu();
